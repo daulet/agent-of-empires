@@ -9,6 +9,7 @@ use super::{
     ICON_EXPANDED, ICON_IDLE, ICON_RUNNING, ICON_STARTING, ICON_STOPPED, ICON_WAITING,
 };
 use crate::session::{Item, Status};
+use crate::tmux::normalize_terminal_output;
 use crate::tui::components::{HelpOverlay, Preview};
 use crate::tui::styles::Theme;
 use crate::update::UpdateInfo;
@@ -366,6 +367,7 @@ impl HomeView {
                 if let Some(inst) = self.instance_map.get(id) {
                     self.preview_cache.content = inst
                         .capture_output_with_size(height as usize, width, height)
+                        .map(|out| normalize_terminal_output(&out))
                         .unwrap_or_default();
                     self.preview_cache.session_id = Some(id.clone());
                     self.preview_cache.dimensions = (width, height);
@@ -399,6 +401,7 @@ impl HomeView {
                     self.terminal_preview_cache.content = inst
                         .terminal_tmux_session()
                         .and_then(|s| s.capture_pane(height as usize))
+                        .map(|out| normalize_terminal_output(&out))
                         .unwrap_or_default();
                     self.terminal_preview_cache.session_id = Some(id.clone());
                     self.terminal_preview_cache.dimensions = (width, height);
@@ -432,6 +435,7 @@ impl HomeView {
                     self.container_terminal_preview_cache.content = inst
                         .container_terminal_tmux_session()
                         .and_then(|s| s.capture_pane(height as usize))
+                        .map(|out| normalize_terminal_output(&out))
                         .unwrap_or_default();
                     self.container_terminal_preview_cache.session_id = Some(id.clone());
                     self.container_terminal_preview_cache.dimensions = (width, height);
